@@ -84,26 +84,62 @@ with a warning, which is how we'll later write proof *skeletons* for agents to f
 -/
 
 -- 4.1 (term mode or tactics, your choice)
-theorem ex_and_assoc {P Q R : Prop} : (P ∧ Q) ∧ R → P ∧ (Q ∧ R) := by
-  sorry
+theorem ex_and_assoc {P Q R : Prop} : (P ∧ Q) ∧ R → P ∧ (Q ∧ R) :=
+  fun ⟨⟨hp, hq⟩, hr⟩ => ⟨hp, ⟨hq, hr⟩⟩
+
+theorem ex_and_assoc' {P Q R : Prop} : (P ∧ Q) ∧ R → P ∧ (Q ∧ R) := by
+  intro ⟨⟨hp, hq⟩, hr⟩
+  constructor
+  · exact hp
+  · exact ⟨hq, hr⟩
 
 -- 4.2 Function composition at the level of proofs.
-theorem ex_curry {P Q R : Prop} : (P ∧ Q → R) → (P → Q → R) := by
-  sorry
+theorem ex_curry {P Q R : Prop} : (P ∧ Q → R) → (P → Q → R) :=
+  fun f hp hq => f ⟨hp, hq⟩
+
+theorem ex_curry' {P Q R : Prop} : (P ∧ Q → R) → (P → Q → R) := by
+  intro f hp hq
+  apply f ⟨hp, hq⟩
 
 -- 4.3 Disjunction elimination. Hint: `rcases h with hp | hq`, or `cases h`.
-theorem ex_or_elim {P Q R : Prop} (h : P ∨ Q) (hp : P → R) (hq : Q → R) : R := by
-  sorry
+theorem ex_or_elim {P Q R : Prop} (h : P ∨ Q) (hp : P → R) (hq : Q → R) : R :=
+  match h with
+  | .inl p => hp p
+  | .inr q => hq q
+
+theorem ex_or_elim' {P Q R : Prop} (h : P ∨ Q) (hp : P → R) (hq : Q → R) : R := by
+  rcases h with p | q
+  · apply hp p
+  · apply hq q
 
 -- 4.4 Define `triple` and prove it equals `3 * n` for all n. Try `rfl`, then `omega`.
 def triple (n : Nat) : Nat := n + n + n
-theorem triple_eq (n : Nat) : triple n = 3 * n := by
-  sorry
+
+theorem triple_eq (n : Nat) : triple n = 3 * n :=
+  (congrArg (· + n) (Nat.two_mul n).symm).trans (Nat.succ_mul 2 n).symm
+
+theorem triple_eq' (n : Nat) : triple n = 3 * n := by
+  unfold triple
+  omega
 
 -- 4.5 Write a proof you can't do with `rfl`: induction. The goal after `induction n` has two cases.
 def sumTo : Nat → Nat
   | 0     => 0
   | n + 1 => sumTo n + (n + 1)
 
-theorem sumTo_formula (n : Nat) : 2 * sumTo n = n * (n + 1) := by
-  sorry
+theorem sumTo_formula (n : Nat) : 2 * sumTo n = n * (n + 1) :=
+  match n with
+  | 0     => rfl
+  | n + 1 => by
+    have ih := sumTo_formula n
+    simp only [sumTo]
+    rw [Nat.mul_add, ih]
+    ring
+
+theorem sumTo_formula' (n : Nat) : 2 * sumTo n = n * (n + 1) := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    simp only [sumTo]
+    rw [Nat.mul_add, ih]
+    ring
