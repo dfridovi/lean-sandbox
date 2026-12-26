@@ -122,15 +122,22 @@ section 1 fits? Then try `exact?` and `apply?` for lemma names.
 theorem ex_linarith (x y : ℝ) (h1 : x + y = 10) (h2 : x - y = 2) : x = 6 := by
   sorry
 
--- 5.2 AM-GM for two numbers. Hint: `a * b ≤ (a^2 + b^2) / 2` is equivalent to
--- `0 ≤ (a - b)^2 / 2`, so `nlinarith [sq_nonneg (a - b)]`.
+-- 5.2 A squared form of AM-GM: `2ab ≤ a² + b²`, true for *all* reals (AM-GM itself needs
+-- nonnegative inputs and square roots; this is AM-GM applied to `a²` and `b²`, minus the
+-- absolute value). Hint: it is equivalent to `0 ≤ (a - b)^2 / 2`, so
+-- `nlinarith [sq_nonneg (a - b)]`.
 theorem ex_nlinarith (a b : ℝ) : a * b ≤ (a ^ 2 + b ^ 2) / 2 := by
   sorry
 
--- 5.3 Two different tools. Hint: one is a numeric evaluation, the other a positivity check.
+-- 5.3 Two different tools, one per theorem.
+-- (a) Pure numeric evaluation. Hint: `norm_num`. (`ring` and `nlinarith` also work; `simp`
+-- and `rfl` don't.) The exponent `10` is a `ℕ` regardless of the base's type, so no extra
+-- type annotations are needed.
 theorem ex_norm_num : (2 : ℝ) ^ 10 = 1024 := by
   sorry
 
+-- (b) Hint: `positivity` proves goals of the form `0 < e`, `0 ≤ e` or `e ≠ 0` when `e` is
+-- built from squares, sums, products and quotients of things it knows are positive.
 theorem ex_positivity (x y : ℝ) : 0 < (x ^ 2 + 1) / (y ^ 2 + 1) := by
   sorry
 
