@@ -36,3 +36,4 @@ so elan selects the right versions automatically. The first check of a file is s
 ### Phase 1 lessons
 - `L01_Terms.lean`: terms, types, Curry-Howard, first tactics, exercises
 - `L02_Rewriting_Induction.lean`: `rw`/`simp`/`calc`, case analysis, induction on numbers and lists
+- `L03_Mathlib_Toolkit.lean`: `ring`/`linarith`/`positivity`/`norm_num`, finding lemmas (`exact?`), sets, functions, quantifiers
