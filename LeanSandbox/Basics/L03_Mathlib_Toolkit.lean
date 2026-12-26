@@ -120,40 +120,50 @@ section 1 fits? Then try `exact?` and `apply?` for lemma names.
 
 -- 5.1 Hint: this is linear in `x` and `y`.
 theorem ex_linarith (x y : ℝ) (h1 : x + y = 10) (h2 : x - y = 2) : x = 6 := by
-  sorry
+  linarith
 
 -- 5.2 AM-GM for two numbers. Hint: `a * b ≤ (a^2 + b^2) / 2` is equivalent to
 -- `0 ≤ (a - b)^2 / 2`, so `nlinarith [sq_nonneg (a - b)]`.
 theorem ex_nlinarith (a b : ℝ) : a * b ≤ (a ^ 2 + b ^ 2) / 2 := by
-  sorry
+  nlinarith [sq_nonneg (a - b)]
 
 -- 5.3 Two different tools. Hint: one is a numeric evaluation, the other a positivity check.
 theorem ex_norm_num : (2 : ℝ) ^ 10 = 1024 := by
-  sorry
+  nlinarith
 
 theorem ex_positivity (x y : ℝ) : 0 < (x ^ 2 + 1) / (y ^ 2 + 1) := by
-  sorry
+  positivity
 
 -- 5.4 Set identity (distributivity). Hint: `ext x`, then
 -- `simp only [Set.mem_inter_iff, Set.mem_union]` rewrites memberships to `∧`/`∨`,
 -- leaving a pure propositional goal that `tauto` closes.
 theorem ex_set_distrib (A B C : Set ℕ) : A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C) := by
-  sorry
+  ext x
+  simp only [Set.mem_inter_iff, Set.mem_union]
+  tauto
 
 -- 5.5 Surjectivity of a composition. `Function.Surjective f` is `∀ b, ∃ a, f a = b`.
 -- Hint: `intro z`, then use `hg z` to get a `y` (`obtain ⟨y, hy⟩ := hg z`), then `hf y`
 -- to get an `x`, then `use x` and finish with `simp [hx, hy]`.
 theorem ex_surj_comp {f g : ℕ → ℕ} (hf : Function.Surjective f) (hg : Function.Surjective g) :
     Function.Surjective (g ∘ f) := by
-  sorry
+  intro z
+  obtain ⟨y, hyz⟩ := hg z
+  obtain ⟨x, hxyz⟩ := hf y
+  use x
+  simp [hxyz, hyz]
 
 -- 5.6 Injectivity of an explicit function. Hint: after `intro a b h`, the hypothesis `h`
 -- is `(fun x => 2 * x + 1) a = (fun x => 2 * x + 1) b`; `simp only at h` beta-reduces it
 -- (plain `simp` might rewrite too much), after which `omega` finishes.
 theorem ex_injective : Function.Injective (fun x : ℤ => 2 * x + 1) := by
-  sorry
+  intro a b h
+  simp only at h
+  omega
 
 -- 5.7 There is no largest natural number. Hint: `rintro ⟨x, hx⟩`, then specialize `hx` to
 -- `x + 1` with `have := hx (x + 1)`, and finish with `omega`.
 theorem ex_no_max : ¬ ∃ x : ℕ, ∀ y, y ≤ x := by
-  sorry
+  rintro ⟨x, hx⟩
+  specialize hx (x + 1)
+  omega
