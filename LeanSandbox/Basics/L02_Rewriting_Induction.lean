@@ -114,20 +114,26 @@ compare the goal to the left-hand side of the lemma you're trying to `rw` with.
 -- Hint: `intro ⟨hp, hqr⟩`, then `rcases hqr with hq | hr`. To build an `∨` goal, either
 -- use `left`/`right` or write the term `Or.inl ⟨_, _⟩` / `Or.inr ⟨_, _⟩`.
 theorem and_or_distrib {P Q R : Prop} : P ∧ (Q ∨ R) → (P ∧ Q) ∨ (P ∧ R) := by
-  sorry
+  intro ⟨hp, hqr⟩
+  rcases hqr with hq | hr
+  · exact Or.inl ⟨hp, hq⟩
+  · exact Or.inr ⟨hp, hr⟩
 
 -- 4.2 Use an existential, then build a new one.
 -- Hint: `obtain ⟨x, hp, hq⟩ := h` splits the witness and both conjuncts; then give the
 -- same witness back with `exact ⟨x, _⟩`.
 theorem exists_of_and {p q : Nat → Prop} (h : ∃ x, p x ∧ q x) : ∃ x, q x := by
-  sorry
+  obtain ⟨x, hp, hq⟩ := h
+  exact ⟨x, hq⟩
 
 -- 4.3 A calc chain.
 -- Hint: `calc a = b + 1 := h1`, then `_ = (c + 1) + 1 := by rw [h2]`, then finish with
 -- `omega`. Each line must be a true equation; the first `a` and last `c + 2` are fixed
 -- by the theorem statement.
 theorem calc_exercise (a b c : Nat) (h1 : a = b + 1) (h2 : b = c + 1) : a = c + 2 := by
-  sorry
+  calc a = b + 1 := h1
+    _ = (c + 1) + 1 := by rw [h2]
+    _ = c + 2 := by omega
 
 -- 4.4 Induction on numbers.
 def pow2 : Nat → Nat
@@ -137,12 +143,21 @@ def pow2 : Nat → Nat
 -- Hint: in the `succ` case the goal is `0 < 2 * pow2 k` and `ih : 0 < pow2 k`: linear, so
 -- `omega` after `simp only [pow2]`. (The `zero` case is closed by `decide` or `simp [pow2]`.)
 theorem pow2_pos (n : Nat) : 0 < pow2 n := by
-  sorry
+  induction n with
+  | zero => simp [pow2]
+  | succ k ih =>
+    simp only [pow2]
+    omega
 
 -- Hint: `2 ^ (k + 1)` is rewritten by `Nat.pow_succ : a ^ (b + 1) = a ^ b * a`.
 -- After `rw [ih, Nat.pow_succ]` the goal is linear again, so `omega` finishes.
 theorem pow2_eq (n : Nat) : pow2 n = 2 ^ n := by
-  sorry
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    simp only [pow2]
+    rw [ih, Nat.pow_succ]
+    omega
 
 -- 4.5 Induction on lists: reverse. Use `len` and `len_append` from above.
 def rev {α : Type} : List α → List α
@@ -151,14 +166,24 @@ def rev {α : Type} : List α → List α
 
 -- Hint: `simp only [rev, len, len_append]` then `omega`; `len [x]` unfolds to `0 + 1`.
 theorem rev_len {α : Type} (xs : List α) : len (rev xs) = len xs := by
-  sorry
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [rev, len, len_append]
+    rw [ih]
 
 -- Hint: `nil` case: `simp [rev]`. `cons` case: `simp [rev, ih, List.append_assoc]`.
 -- (`simp` knows `[] ++ ys = ys` and `xs ++ [] = xs`; you supply associativity.)
 theorem rev_append {α : Type} (xs ys : List α) : rev (xs ++ ys) = rev ys ++ rev xs := by
-  sorry
+  induction xs with
+  | nil => simp [rev]
+  | cons x xs ih =>
+    simp [rev, ih]
 
 -- Hint: you will need `rev_append` as a rewrite rule in the `cons` case:
 -- `simp [rev, rev_append, ih]`.
 theorem rev_rev {α : Type} (xs : List α) : rev (rev xs) = xs := by
-  sorry
+  induction xs with
+  | nil => simp [rev]
+  | cons x xs ih =>
+    simp [rev, rev_append, ih]
